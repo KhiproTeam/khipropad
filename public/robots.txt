@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khipropad.khiproteam.com/sitemap.xml
