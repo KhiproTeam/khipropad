@@ -1,9 +1,14 @@
-import { ExternalLink, Keyboard, Lightbulb, Menu } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
-import { ThemeToggle } from '@/components/ThemeToggle'
+import { AnimatedToggle } from '@/components/AnimatedToggle'
+import { MenuIcon } from '@/components/icons'
+import { SuggestionPopupIcon } from '@/components/SuggestionPopupIcon'
+import { ThemeMenu } from '@/components/ThemeMenu'
 import { cn } from '@/shared/lib/utils'
 
 const WEBSITE_URL = 'https://khipro.khiproteam.com/'
+
+const ICON_BASE =
+  'bg-muted text-header-foreground hover:shadow-2 transition-all duration-150'
 
 interface Props {
   onOpenDrafts: () => void
@@ -28,10 +33,10 @@ export function Masthead({
             variant="ghost"
             size="icon"
             onClick={onOpenDrafts}
-            className="md:hidden text-header-foreground hover:bg-muted hover:text-header-foreground"
+            className={cn('md:hidden', ICON_BASE)}
             aria-label="সূচি খুলুন"
           >
-            <Menu className="size-5" />
+            <MenuIcon className="size-5" />
           </Button>
           <div className="flex items-baseline gap-2.5 rise-in">
             <span className="font-display text-2xl leading-none text-accent">ক্ষিপ্রপ্যাড</span>
@@ -40,23 +45,8 @@ export function Masthead({
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggleKhipro}
-            aria-pressed={khiproEnabled}
-            aria-label={khiproEnabled ? 'ক্ষিপ্র চালু (বন্ধ করতে চাপুন)' : 'ক্ষিপ্র বন্ধ (চালু করতে চাপুন)'}
-            title={khiproEnabled ? 'ক্ষিপ্র: চালু' : 'ক্ষিপ্র: বন্ধ'}
-            className={cn(
-              'hover:bg-muted',
-              khiproEnabled
-                ? 'text-accent hover:text-accent'
-                : 'text-muted-foreground hover:text-header-foreground'
-            )}
-          >
-            <Keyboard className="size-5" />
-          </Button>
+
+        <div className="flex items-center gap-1.5">
           {khiproEnabled && (
             <Button
               variant="ghost"
@@ -65,25 +55,37 @@ export function Masthead({
               aria-pressed={khiproSuggestions}
               aria-label={
                 khiproSuggestions
-                  ? 'প্রস্তাবনা চালু (বন্ধ করতে চাপুন)'
-                  : 'প্রস্তাবনা বন্ধ (চালু করতে চাপুন)'
+                  ? 'সাজেশন চালু (বন্ধ করতে চাপুন)'
+                  : 'সাজেশন বন্ধ (চালু করতে চাপুন)'
               }
-              title={khiproSuggestions ? 'প্রস্তাবনা: চালু' : 'প্রস্তাবনা: বন্ধ'}
+              title={khiproSuggestions ? 'সাজেশন: চালু' : 'সাজেশন: বন্ধ'}
               className={cn(
-                'hover:bg-muted',
+                ICON_BASE,
                 khiproSuggestions
-                  ? 'text-accent hover:text-accent'
-                  : 'text-muted-foreground hover:text-header-foreground'
+                  ? 'text-accent'
+                  : 'text-muted-foreground',
               )}
             >
-              <Lightbulb className="size-5" />
+              <SuggestionPopupIcon className="size-5" />
             </Button>
           )}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggleKhipro}
+            aria-pressed={khiproEnabled}
+            aria-label={khiproEnabled ? 'ক্ষিপ্র চালু (বন্ধ করতে চাপুন)' : 'ক্ষিপ্র বন্ধ (চালু করতে চাপুন)'}
+            title={khiproEnabled ? 'ক্ষিপ্র: চালু' : 'ক্ষিপ্র: বন্ধ'}
+            className={ICON_BASE}
+          >
+            <AnimatedToggle on={khiproEnabled} />
+          </Button>
+          <ThemeMenu />
           <Button
             asChild
             variant="ghost"
             size="icon"
-            className="text-header-foreground hover:bg-muted hover:text-header-foreground"
+            className={ICON_BASE}
           >
             <a
               href={WEBSITE_URL}
@@ -92,10 +94,15 @@ export function Masthead({
               aria-label="মূল ওয়েবসাইট (নতুন উইন্ডোতে)"
               title="মূল ওয়েবসাইট"
             >
-              <ExternalLink className="size-5" />
+              <img
+                src="/khipro-logo-64.webp"
+                alt=""
+                width="20"
+                height="20"
+                className="size-5 rounded-[3px] object-cover"
+              />
             </a>
           </Button>
-          <ThemeToggle />
         </div>
       </div>
     </header>

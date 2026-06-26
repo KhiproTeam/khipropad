@@ -33,6 +33,8 @@ export interface KhiproPopupState {
   auxiliary: string
   suggestions: string[]
   selection: number
+  /** Whether the candidate row should render. False when the suggestions option is off. */
+  showCandidates: boolean
   caret: CaretRect | null
 }
 
@@ -41,6 +43,7 @@ const EMPTY_POPUP: KhiproPopupState = {
   auxiliary: '',
   suggestions: [],
   selection: 0,
+  showCandidates: false,
   caret: null,
 }
 
@@ -100,11 +103,11 @@ export function useKhiproInput<E extends Field>({
       field.setSelectionRange(pos, pos)
     }
     const sess = sessionRef.current
-    if (sess && suggestions) {
+    if (sess) {
       const rect = getCaretRect(field, sess.start + sess.composed.length)
       setPopup((p) => (p.visible ? { ...p, caret: rect } : p))
     }
-  }, [writeSeq, suggestions])
+  }, [writeSeq])
 
   // End any session if Khipro gets switched off.
   useEffect(() => {
@@ -148,11 +151,16 @@ export function useKhiproInput<E extends Field>({
     const composed = res.suggestions[sel] ?? ''
     sess.composed = composed
     writeField(sess.left + composed + sess.right, sess.start + composed.length)
-    if (suggestions) {
-      // Keep the last caret until the layout effect recomputes it, so the popup
-      // never blinks off between renders.
-      setPopup((p) => ({ visible: true, auxiliary: res.auxiliary, suggestions: res.suggestions, selection: sel, caret: p.caret }))
-    }
+    // Keep the last caret until the layout effect recomputes it, so the popup
+    // never blinks off between renders.
+    setPopup((p) => ({
+      visible: true,
+      auxiliary: res.auxiliary,
+      suggestions: suggestions ? res.suggestions : [],
+      selection: sel,
+      showCandidates: suggestions,
+      caret: p.caret,
+    }))
   }
 
   function rewritePreedit() {
