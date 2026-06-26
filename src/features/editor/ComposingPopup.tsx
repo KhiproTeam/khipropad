@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/shared/lib/utils'
 import type { KhiproPopupState } from '@/ime/useKhiproInput'
@@ -13,19 +13,34 @@ const GAP = 6
 
 export function ComposingPopup({ state, onPick }: Props) {
   const activeRef = useRef<HTMLButtonElement | null>(null)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const [actualHeight, setActualHeight] = useState<number>(0)
 
   useEffect(() => {
     activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [state.selection, state.suggestions])
 
+  useEffect(() => {
+    if (containerRef.current) {
+      setActualHeight(containerRef.current.getBoundingClientRect().height)
+    }
+  }, [state.visible, state.suggestions])
+
   if (!state.visible || !state.caret || state.suggestions.length === 0) return null
 
   const { caret } = state
   const left = Math.max(8, Math.min(caret.left, window.innerWidth - MAX_WIDTH - 8))
-  const top = caret.top + caret.height + GAP
+  
+  // Calculate top, and flip if it would go off the bottom of the screen.
+  let top = caret.top + caret.height + GAP
+  const height = actualHeight || 44 // Approximate height before first render
+  if (top + height > window.innerHeight - 8) {
+    top = Math.max(8, caret.top - height - GAP)
+  }
 
   return createPortal(
     <div
+      ref={containerRef}
       role="listbox"
       aria-label="ক্ষিপ্র প্রস্তাবনা"
       className={cn(

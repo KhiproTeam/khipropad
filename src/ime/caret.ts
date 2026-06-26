@@ -62,27 +62,36 @@ export function getCaretRect(field: Field, position: number): CaretRect {
   ms.position = 'absolute'
   ms.visibility = 'hidden'
   ms.whiteSpace = isInput ? 'pre' : 'pre-wrap'
-  ms.wordWrap = isInput ? 'normal' : 'break-word'
+  if (!isInput) ms.wordWrap = 'break-word'
   ms.top = '0'
   ms.left = '-9999px'
 
+  // Copy properties
   for (const prop of MIRRORED_PROPS) {
-    // Inputs are single-line: don't copy a fixed height or wrapping rules.
-    if (isInput && (prop === 'height' || prop === 'whiteSpace' || prop === 'wordBreak' || prop === 'overflowWrap')) {
-      continue
+    if (isInput && prop === 'lineHeight') {
+      ms.lineHeight = style.height
+    } else {
+      // Use bracket notation because MIRRORED_PROPS are camelCase.
+      // style.getPropertyValue() expects kebab-case and will fail.
+      ;(ms as any)[prop] = (style as any)[prop]
     }
-    ms.setProperty(prop, style.getPropertyValue(prop))
+  }
+
+  // Handle Chrome scrollbar behavior
+  const isFirefox = window.navigator.userAgent.toLowerCase().includes('firefox')
+  if (isFirefox) {
+    if (field.scrollHeight > parseInt(style.height || '0')) ms.overflowY = 'scroll'
+  } else {
+    ms.overflow = 'hidden' // Chrome doesn't need to render a scrollbar to wrap correctly if width is exact
   }
 
   const value = field.value
   mirror.textContent = value.slice(0, position)
   if (isInput) {
-    // Collapse spaces would be wrong; <pre> already preserves them.
-    mirror.textContent = mirror.textContent.replace(/\n$/, '\n ')
+    mirror.textContent = mirror.textContent.replace(/\s/g, '\u00a0')
   }
 
   const marker = document.createElement('span')
-  // A non-empty marker so it has a measurable box.
   marker.textContent = value.slice(position) || '.'
   mirror.appendChild(marker)
 
@@ -91,8 +100,13 @@ export function getCaretRect(field: Field, position: number): CaretRect {
   const fieldRect = field.getBoundingClientRect()
   const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2
 
-  const left = fieldRect.left + marker.offsetLeft - field.scrollLeft
-  const top = fieldRect.top + marker.offsetTop - field.scrollTop
+  // marker.offsetTop is relative to the inner padding edge.
+  // Add border widths to get the position relative to the border box.
+  const borderTop = parseFloat(style.borderTopWidth) || 0
+  const borderLeft = parseFloat(style.borderLeftWidth) || 0
+
+  const left = fieldRect.left + marker.offsetLeft + borderLeft - field.scrollLeft
+  const top = fieldRect.top + marker.offsetTop + borderTop - field.scrollTop
 
   document.body.removeChild(mirror)
 
